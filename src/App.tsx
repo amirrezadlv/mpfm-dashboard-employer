@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MpfmRow } from "./types";
 import {
-  addOperationalEvent,
   computeWindowCumulatives,
   filterRowsByWindow,
   type TimeWindowMinutes,
-  loadSavedEvents,
   loadSavedWellMeta,
   parseMonitorUrlParams,
-  removeOperationalEvent,
-  saveEvents,
   saveWellMeta,
-  type OperationalEvent,
   type WellMetadata,
 } from "./lib/employerConfig";
 import {
@@ -24,7 +19,7 @@ import type { UnitSystem } from "./lib/units";
 import { MonitorHeader } from "./components/MonitorHeader";
 import { ReadoutPanel } from "./components/ReadoutPanel";
 import { HeroTrendChart } from "./components/HeroTrendChart";
-import { EventsAndSummaryStrip } from "./components/EventsAndSummaryStrip";
+import { CumulativeSummaryStrip } from "./components/CumulativeSummaryStrip";
 import { SettingsModal } from "./components/SettingsModal";
 
 const POLL_INTERVAL_MS = 30_000;
@@ -48,8 +43,7 @@ export function App() {
   const [timeWindow, setTimeWindow] = useState<TimeWindowMinutes>(null);
   const [darkMode, setDarkMode] = useState<boolean>(initialUrl.darkMode);
   const [showGvf, setShowGvf] = useState<boolean>(initialUrl.showGvf);
-  const [showEventsStrip, setShowEventsStrip] = useState<boolean>(true);
-  const [events, setEvents] = useState<OperationalEvent[]>(() => loadSavedEvents());
+  const [showCumulativeBar, setShowCumulativeBar] = useState<boolean>(true);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
 
   const [rows, setRows] = useState<MpfmRow[]>([]);
@@ -146,18 +140,6 @@ export function App() {
     }
   };
 
-  const handleAddEvent = (ev: Omit<OperationalEvent, "id">) => {
-    const next = addOperationalEvent(events, ev);
-    setEvents(next);
-    saveEvents(next);
-  };
-
-  const handleRemoveEvent = (id: string) => {
-    const next = removeOperationalEvent(events, id);
-    setEvents(next);
-    saveEvents(next);
-  };
-
   const filteredRows = useMemo(
     () => filterRowsByWindow(rows, timeWindow),
     [rows, timeWindow]
@@ -201,7 +183,7 @@ export function App() {
             />
           </div>
 
-          {/* Right: Hero Multi-Axis Trend Chart (~70-72% width) */}
+          {/* Right: Hero Synchronized 2-Track Trend Chart (~70-72% width) */}
           <div className="col-span-12 md:col-span-8 lg:col-span-9 min-h-0">
             <HeroTrendChart
               rows={filteredRows}
@@ -212,9 +194,9 @@ export function App() {
           </div>
         </div>
 
-        {/* Bottom Compact Cumulative & Operational Events Strip */}
-        {showEventsStrip && (
-          <EventsAndSummaryStrip cumulatives={cumulatives} events={events} />
+        {/* Bottom Compact Cumulative Summary Strip (Zero Events/Choke Log) */}
+        {showCumulativeBar && (
+          <CumulativeSummaryStrip cumulatives={cumulatives} />
         )}
       </main>
 
@@ -230,11 +212,8 @@ export function App() {
           onUploadFile={(f) => void handleUploadFile(f)}
           showGvf={showGvf}
           onToggleShowGvf={() => setShowGvf((v) => !v)}
-          showEventsStrip={showEventsStrip}
-          onToggleEventsStrip={() => setShowEventsStrip((v) => !v)}
-          events={events}
-          onAddEvent={handleAddEvent}
-          onRemoveEvent={handleRemoveEvent}
+          showCumulativeBar={showCumulativeBar}
+          onToggleCumulativeBar={() => setShowCumulativeBar((v) => !v)}
           unitSystem={unitSystem}
           darkMode={darkMode}
         />

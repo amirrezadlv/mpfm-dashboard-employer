@@ -95,3 +95,20 @@ describe("employerConfig — Operational Events & Window Cumulatives", () => {
     expect(cumSi.gas.unit).toBe("kSm³");
   });
 });
+
+describe("v2.0 Employer Monitor QC — Live-Tail Downsampling & Window Duration", () => {
+  it("always preserves the latest live sample point when downsampling", async () => {
+    const { downsample } = await import("../downsample");
+    const items = Array.from({ length: 251 }, (_, i) => ({ id: i }));
+    const sampled = downsample(items, 100);
+    expect(sampled[0].id).toBe(0);
+    expect(sampled[sampled.length - 1].id).toBe(250);
+    expect(sampled.length).toBeLessThanOrEqual(101);
+  });
+
+  it("includes positive window durationHours in computeWindowCumulatives", () => {
+    const { rows } = loadSampleDataset();
+    const cum = computeWindowCumulatives(rows, "oilfield");
+    expect(cum.durationHours).toBeGreaterThan(0);
+  });
+});

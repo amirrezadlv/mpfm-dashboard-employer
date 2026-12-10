@@ -1,6 +1,6 @@
 /**
- * Configuration, URL-driven kiosk lock, operational events, and window cumulative
- * helpers for the Asmary Field Services Live Well-Test Monitor (Employer Edition).
+ * Configuration, URL-driven kiosk lock, and window cumulative helpers
+ * for the Asmary Field Services Live Well-Test Monitor (Employer Edition v2.0).
  *
  * Created by Amirreza Dalvand | Asmary Field Services
  */
@@ -41,6 +41,7 @@ export interface CumulativeSummary {
   oil: { value: number; unit: string };
   gas: { value: number; unit: string };
   water: { value: number; unit: string };
+  durationHours: number;
 }
 
 export const DEFAULT_WELL_META: WellMetadata = {
@@ -169,18 +170,24 @@ export function computeWindowCumulatives(
   const oilSbbl = integrateDailyRate(rows, (r) => r.stdOil);
   const waterSbbl = integrateDailyRate(rows, (r) => r.stdWater);
   const gasScf = integrateDailyRate(rows, (r) => r.stdGas);
+  const durationHours =
+    rows.length >= 2
+      ? Math.max(0, (rows[rows.length - 1].minutesFromStart - rows[0].minutesFromStart) / 60)
+      : 0;
 
   if (unitSystem === "si") {
     return {
       oil: { value: oilSbbl * BBL_TO_M3, unit: "Sm³" },
       water: { value: waterSbbl * BBL_TO_M3, unit: "Sm³" },
       gas: { value: (gasScf * SCF_TO_SM3) / 1000, unit: "kSm³" },
+      durationHours,
     };
   }
   return {
     oil: { value: oilSbbl, unit: "SBBL" },
     water: { value: waterSbbl, unit: "SBBL" },
     gas: { value: gasScf / 1000, unit: "MSCF" },
+    durationHours,
   };
 }
 

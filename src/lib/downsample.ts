@@ -1,12 +1,20 @@
 /**
- * Simple index-stride downsampling to keep chart rendering fast on large datasets.
+ * Index-stride downsampling that always preserves the first and latest live sample
+ * so real-time well-test charts never drop the newest telemetry point.
  * Created by Amirreza Dalvand | a.rezadalvand@gmail.com | +989375166637
  */
 export function downsample<T>(arr: T[], maxPoints = 400): T[] {
   if (arr.length <= maxPoints) return arr;
   const stride = Math.ceil(arr.length / maxPoints);
   const out: T[] = [];
-  for (let i = 0; i < arr.length; i += stride) out.push(arr[i]);
+  let lastPushedIdx = -1;
+  for (let i = 0; i < arr.length; i += stride) {
+    out.push(arr[i]);
+    lastPushedIdx = i;
+  }
+  if (lastPushedIdx !== arr.length - 1) {
+    out.push(arr[arr.length - 1]);
+  }
   return out;
 }
 

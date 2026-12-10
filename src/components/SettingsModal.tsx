@@ -5,15 +5,11 @@ import {
   Database,
   Link2,
   Lock,
-  Plus,
-  Trash2,
   Upload,
   X,
 } from "lucide-react";
 import {
   buildMonitorUrl,
-  type EventCategory,
-  type OperationalEvent,
   type WellMetadata,
 } from "../lib/employerConfig";
 import { DEFAULT_LIVE_SHEET_ID } from "../lib/presets";
@@ -30,11 +26,8 @@ interface SettingsModalProps {
   onUploadFile: (file: File) => void;
   showGvf: boolean;
   onToggleShowGvf: () => void;
-  showEventsStrip: boolean;
-  onToggleEventsStrip: () => void;
-  events: OperationalEvent[];
-  onAddEvent: (ev: Omit<OperationalEvent, "id">) => void;
-  onRemoveEvent: (id: string) => void;
+  showCumulativeBar: boolean;
+  onToggleCumulativeBar: () => void;
   unitSystem: UnitSystem;
   darkMode: boolean;
 }
@@ -50,19 +43,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onUploadFile,
   showGvf,
   onToggleShowGvf,
-  showEventsStrip,
-  onToggleEventsStrip,
-  events,
-  onAddEvent,
-  onRemoveEvent,
+  showCumulativeBar,
+  onToggleCumulativeBar,
   unitSystem,
   darkMode,
 }) => {
   const [draftMeta, setDraftMeta] = useState<WellMetadata>(wellMeta);
   const [sheetInput, setSheetInput] = useState<string>(sheetId);
-  const [eventType, setEventType] = useState<EventCategory>("CHOKE");
-  const [eventChoke, setEventChoke] = useState<string>(wellMeta.chokeSize);
-  const [eventRemark, setEventRemark] = useState<string>("");
   const [copiedKiosk, setCopiedKiosk] = useState(false);
 
   if (!open) return null;
@@ -70,20 +57,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleSaveMeta = (e: React.FormEvent) => {
     e.preventDefault();
     onSaveWellMeta(draftMeta);
-  };
-
-  const handleAddEvent = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!eventRemark.trim()) return;
-    const now = new Date();
-    const ts = `${now.toISOString().slice(0, 10)} ${now.toTimeString().slice(0, 8)}`;
-    onAddEvent({
-      timestamp: ts,
-      type: eventType,
-      choke: eventChoke.trim(),
-      remark: eventRemark.trim(),
-    });
-    setEventRemark("");
   };
 
   const handleCopyKioskUrl = () => {
@@ -108,10 +81,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="shrink-0 px-4 py-3 bg-[#2b3440] text-white flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider">
-              Operator Monitor Setup & Client Kiosk Controls
+              Operator Monitor Setup &amp; Client Kiosk Controls
             </h2>
             <p className="text-[11px] text-slate-300">
-              Configure well metadata, telemetry source, operational events, or generate a locked wall-monitor link.
+              Configure well metadata, telemetry source, or generate a locked wall-monitor link.
             </p>
           </div>
           <button
@@ -127,7 +100,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Section 1: Well Identification */}
           <form onSubmit={handleSaveMeta} className="space-y-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#334e68] dark:text-slate-200 border-b border-[#e4e7ec] dark:border-[#334155] pb-1">
-              1. Well & Test Header Metadata
+              1. Well &amp; Test Header Metadata
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {(
@@ -172,11 +145,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <label className="flex items-center gap-1.5 cursor-pointer text-[#102a43] dark:text-slate-200">
                   <input
                     type="checkbox"
-                    checked={showEventsStrip}
-                    onChange={onToggleEventsStrip}
+                    checked={showCumulativeBar}
+                    onChange={onToggleCumulativeBar}
                     className="rounded"
                   />
-                  <span>Show bottom summary & events strip</span>
+                  <span>Show bottom cumulative summary bar</span>
                 </label>
               </div>
               <button
@@ -245,75 +218,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          {/* Section 3: Operational Event Log Entry */}
-          <div className="space-y-2.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#334e68] dark:text-slate-200 border-b border-[#e4e7ec] dark:border-[#334155] pb-1">
-              3. Operational Events & Choke Log
-            </div>
-            <form onSubmit={handleAddEvent} className="flex flex-wrap gap-2">
-              <select
-                value={eventType}
-                onChange={(e) => setEventType(e.target.value as EventCategory)}
-                className="px-2 py-1.5 rounded border border-[#cbd2d9] dark:border-[#475569] bg-white dark:bg-[#181d23] text-[#102a43] dark:text-white"
-              >
-                <option value="CHOKE">CHOKE</option>
-                <option value="SAMPLE">SAMPLE</option>
-                <option value="FLOW">FLOW</option>
-                <option value="NOTE">NOTE</option>
-              </select>
-              <input
-                type="text"
-                value={eventChoke}
-                onChange={(e) => setEventChoke(e.target.value)}
-                placeholder="Choke (e.g. 56/64)"
-                className="w-28 px-2 py-1.5 rounded border border-[#cbd2d9] dark:border-[#475569] bg-white dark:bg-[#181d23] text-[#102a43] dark:text-white"
-              />
-              <input
-                type="text"
-                value={eventRemark}
-                onChange={(e) => setEventRemark(e.target.value)}
-                placeholder="Event description (e.g. Increased adjustable choke gradually to 56/64)"
-                className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded border border-[#cbd2d9] dark:border-[#475569] bg-white dark:bg-[#181d23] text-[#102a43] dark:text-white"
-              />
-              <button
-                type="submit"
-                className="px-3 py-1.5 rounded bg-[#1d5fa7] hover:bg-[#174c87] text-white font-semibold flex items-center gap-1"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Log Event
-              </button>
-            </form>
-
-            {events.length > 0 && (
-              <div className="max-h-28 overflow-y-auto border border-[#e4e7ec] dark:border-[#334155] rounded divide-y divide-[#e4e7ec] dark:divide-[#334155]">
-                {events.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]"
-                  >
-                    <div className="truncate">
-                      <span className="font-mono text-[#52606d] dark:text-slate-400 mr-2">
-                        {ev.timestamp}
-                      </span>
-                      <span className="font-bold mr-2">[{ev.type}]</span>
-                      <span className="text-[#102a43] dark:text-slate-100">
-                        {ev.remark}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveEvent(ev.id)}
-                      className="text-slate-400 hover:text-red-500 p-0.5 shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Section 4: Kiosk Lock Link */}
+          {/* Section 3: Kiosk Lock Link */}
           <div className="p-3 rounded bg-[#f4f6f9] dark:bg-[#252e3a] border border-[#cbd2d9] dark:border-[#475569] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2 max-w-xl">
               <Lock className="w-4 h-4 text-[#334e68] dark:text-emerald-400 shrink-0 mt-0.5" />
