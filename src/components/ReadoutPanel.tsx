@@ -140,11 +140,11 @@ export const ReadoutPanel: React.FC<ReadoutPanelProps> = ({
   return (
     <aside className="h-full flex flex-col bg-white dark:bg-[#1e252e] border border-[#cbd2d9] dark:border-[#334155] rounded overflow-hidden shadow-xs">
       {/* Table Header */}
-      <div className="shrink-0 px-3 py-2 bg-[#f4f6f9] dark:bg-[#252e3a] border-b border-[#cbd2d9] dark:border-[#334155] flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#334e68] dark:text-slate-200">
+      <div className="shrink-0 px-3.5 py-2 bg-[#f4f6f9] dark:bg-[#252e3a] border-b border-[#cbd2d9] dark:border-[#334155] flex items-center justify-between">
+        <span className="text-[12px] font-bold uppercase tracking-wider text-[#334e68] dark:text-slate-200">
           Live Wellhead & Phase Readouts
         </span>
-        <span className="text-[11px] font-mono tabular-nums text-[#52606d] dark:text-slate-400">
+        <span className="text-[12px] font-mono tabular-nums font-semibold text-[#52606d] dark:text-slate-300">
           {sampleTime}
         </span>
       </div>
@@ -154,33 +154,33 @@ export const ReadoutPanel: React.FC<ReadoutPanelProps> = ({
         {items.map((item) => (
           <div
             key={item.key}
-            className="flex-1 min-h-0 px-3 py-1 flex items-center justify-between gap-2 hover:bg-[#f8fafc] dark:hover:bg-[#252e3a]/60 transition-colors"
+            className="flex-1 min-h-0 px-3.5 py-1 flex items-center justify-between gap-2 hover:bg-[#f8fafc] dark:hover:bg-[#252e3a]/60 transition-colors"
             style={{ borderLeft: `4px solid ${item.accentColor}` }}
           >
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <span
-                  className="text-[10px] font-bold font-mono px-1.5 py-0.2 rounded text-white shrink-0"
+                  className="text-[11px] font-bold font-mono px-1.5 py-0.5 rounded text-white shrink-0 min-w-[38px] text-center leading-none"
                   style={{ backgroundColor: item.accentColor }}
                 >
                   {item.shortTag}
                 </span>
-                <span className="text-[12px] font-semibold text-[#102a43] dark:text-slate-100 truncate">
+                <span className="text-[13px] font-semibold text-[#102a43] dark:text-slate-100 truncate">
                   {item.label}
                 </span>
               </div>
               {item.subLabel && (
-                <div className="text-[10px] text-[#616e7c] dark:text-slate-400 mt-0.5 truncate font-mono tabular-nums">
+                <div className="text-[11px] text-[#52606d] dark:text-slate-400 mt-0.5 truncate font-mono tabular-nums">
                   {item.subLabel}
                 </div>
               )}
             </div>
 
-            <div className="text-right shrink-0 flex items-baseline gap-1">
-              <span className="text-[20px] xl:text-[22px] font-bold font-mono tabular-nums text-[#102a43] dark:text-white leading-none">
+            <div className="text-right shrink-0 flex items-baseline gap-1.5">
+              <span className="text-[21px] xl:text-[24px] font-bold font-mono tabular-nums text-[#102a43] dark:text-white leading-none">
                 {item.value}
               </span>
-              <span className="text-[11px] font-semibold text-[#52606d] dark:text-slate-400">
+              <span className="text-[13px] font-semibold text-[#334e68] dark:text-slate-300 min-w-[46px] text-left">
                 {item.unit}
               </span>
             </div>

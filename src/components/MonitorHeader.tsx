@@ -95,10 +95,10 @@ export const MonitorHeader: React.FC<MonitorHeaderProps> = ({
             <Activity className="w-4 h-4 text-white" />
           </div>
           <div className="leading-tight">
-            <div className="text-[12px] font-bold tracking-wide text-white uppercase">
+            <div className="text-[12.5px] font-bold tracking-wide text-white uppercase">
               Asmary Field Services
             </div>
-            <div className="text-[10px] text-slate-300 tracking-wider uppercase">
+            <div className="text-[10.5px] text-slate-300 tracking-wider uppercase">
               Live Well-Test Monitor
             </div>
           </div>
@@ -107,8 +107,8 @@ export const MonitorHeader: React.FC<MonitorHeaderProps> = ({
         <div className="h-6 w-px bg-[#475569] hidden sm:block" />
 
         {/* Well Metadata Badges */}
-        <div className="hidden md:flex items-center gap-2 text-[11px] truncate">
-          <span className="px-2 py-0.5 rounded bg-[#1f2731] border border-[#3e4c59] text-slate-200 font-semibold">
+        <div className="hidden md:flex items-center gap-2 text-[12px] truncate">
+          <span className="px-2 py-0.5 rounded bg-[#1f2731] border border-[#3e4c59] text-slate-100 font-semibold">
             {wellMeta.client}
           </span>
           <span className="text-slate-300">
@@ -133,7 +133,7 @@ export const MonitorHeader: React.FC<MonitorHeaderProps> = ({
       <div className="flex items-center gap-2 shrink-0">
         {/* Status Indicator */}
         <div
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1f2731] border border-[#3e4c59] text-[11px]"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1f2731] border border-[#3e4c59] text-[12px]"
           title={sourceLabel}
         >
           <span
@@ -149,19 +149,19 @@ export const MonitorHeader: React.FC<MonitorHeaderProps> = ({
             {isReconnecting ? "RECONNECTING" : isLiveSheet ? "LIVE" : "SAMPLE"}
           </span>
           {lastUpdated && (
-            <span className="text-slate-400 font-mono tabular-nums hidden xl:inline">
+            <span className="text-slate-300 font-mono tabular-nums hidden xl:inline">
               · {lastUpdated.toLocaleTimeString("en-GB", { hour12: false })}
             </span>
           )}
         </div>
 
         {/* Time Window Selector */}
-        <div className="hidden sm:flex items-center rounded bg-[#1f2731] border border-[#3e4c59] p-0.5 text-[11px]">
+        <div className="hidden sm:flex items-center rounded bg-[#1f2731] border border-[#3e4c59] p-0.5 text-[12px]">
           {WINDOWS.map((w) => (
             <button
               key={w.label}
               onClick={() => onTimeWindowChange(w.value)}
-              className={`px-2 py-0.5 rounded font-medium transition-colors ${
+              className={`px-2 py-0.5 rounded font-semibold transition-colors ${
                 timeWindow === w.value
                   ? "bg-[#3e4c59] text-white"
                   : "text-slate-400 hover:text-slate-200"
@@ -173,12 +173,12 @@ export const MonitorHeader: React.FC<MonitorHeaderProps> = ({
         </div>
 
         {/* Unit System Selector */}
-        <div className="flex items-center rounded bg-[#1f2731] border border-[#3e4c59] p-0.5 text-[11px]">
+        <div className="flex items-center rounded bg-[#1f2731] border border-[#3e4c59] p-0.5 text-[12px]">
           {UNITS.map((u) => (
             <button
               key={u.value}
               onClick={() => onUnitSystemChange(u.value)}
-              className={`px-2 py-0.5 rounded font-medium transition-colors ${
+              className={`px-2 py-0.5 rounded font-semibold transition-colors ${
                 unitSystem === u.value
                   ? "bg-[#3e4c59] text-white"
                   : "text-slate-400 hover:text-slate-200"
@@ -190,7 +190,7 @@ export const MonitorHeader: React.FC<MonitorHeaderProps> = ({
         </div>
 
         {/* Live Clock */}
-        <div className="hidden lg:block font-mono tabular-nums text-[12px] font-semibold text-slate-200 px-2 py-0.5 rounded bg-[#1f2731] border border-[#3e4c59]">
+        <div className="hidden lg:block font-mono tabular-nums text-[13px] font-semibold text-slate-100 px-2.5 py-0.5 rounded bg-[#1f2731] border border-[#3e4c59]">
           {nowClock}
         </div>
 
